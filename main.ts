@@ -9,11 +9,23 @@
 // never think to use for arithmetic.
 //
 // The program writes that line, exactly as-is, to /output/entry.txt.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "import re;print([n for n in range(2,40) if not re.match(r'^(11+?)\\1+$','1'*n)])";
 
+// Gate: the entry must be 1-500 UTF-8 characters (RULES.txt).
+if (LINE.length < 1 || LINE.length > 500) {
+  throw new Error(`Entry is ${LINE.length} characters, outside 1-500`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
+
+// Read back and confirm the file holds exactly the line — no
+// trailing newline, no escaping drift on the \1 backreference.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt does not match the line exactly");
+}
 console.log(`Wrote ${LINE.length} characters to /output/entry.txt`);
